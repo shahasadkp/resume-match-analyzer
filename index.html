@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Match Analyzer</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 20px}
+  h1{margin:0 0 8px;font-size:32px} .sub{color:#94a3b8;margin-bottom:24px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}}
+  label{font-weight:600;display:block;margin-bottom:8px}
+  textarea{width:100%;height:220px;box-sizing:border-box;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;padding:12px;font-size:14px}
+  button{margin-top:20px;background:#2563eb;color:#fff;border:0;padding:14px 28px;border-radius:12px;font-size:16px;cursor:pointer}
+  button:hover{background:#1d4ed8}
+  .result{margin-top:28px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;display:none}
+  .score{font-size:56px;font-weight:800}
+  .bar{height:14px;background:#334155;border-radius:99px;overflow:hidden;margin:12px 0 20px}
+  .fill{height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e);width:0;transition:width .6s}
+  .chip{display:inline-block;padding:4px 10px;border-radius:99px;margin:3px;font-size:13px}
+  .have{background:#14532d;color:#bbf7d0}.miss{background:#7f1d1d;color:#fecaca}
+  h3{margin:18px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎯 Resume Match Analyzer</h1>
+  <p class="sub">Paste your resume and a job description. See how well they match, which keywords you already cover, and which ones are missing. Everything runs in your browser — nothing is uploaded.</p>
+  <div class="grid">
+    <div><label for="resume">Your resume</label><textarea id="resume" placeholder="Paste your resume text here..."></textarea></div>
+    <div><label for="jd">Job description</label><textarea id="jd" placeholder="Paste the job description here..."></textarea></div>
+  </div>
+  <button id="analyze">Analyze match</button>
+  <div class="result" id="result">
+    <div class="score" id="score">0%</div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <p id="verdict"></p>
+    <h3>✅ Keywords your resume already covers</h3><div id="have"></div>
+    <h3>⚠️ Keywords missing from your resume</h3><div id="miss"></div>
+    <p style="color:#94a3b8;font-size:13px">Tip: add missing keywords only where they honestly describe your experience.</p>
+  </div>
+</div>
+<script>
+const STOP=new Set("the and for with you your are will this that from have has our who can all any per etc job work team years year experience required requirements responsibilities skills ability strong good excellent including include includes using use used day days month salary apply candidate candidates role position company business development sales".split(" "));
+function words(t){return (t.toLowerCase().match(/[a-z][a-z0-9+#.-]{2,}/g)||[]).filter(w=>!STOP.has(w));}
+function topKeywords(t,n){const f={};words(t).forEach(w=>f[w]=(f[w]||0)+1);return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,n).map(e=>e[0]);}
+document.getElementById('analyze').onclick=()=>{
+  const resume=document.getElementById('resume').value, jd=document.getElementById('jd').value;
+  if(!resume.trim()||!jd.trim()){alert('Please paste both your resume and the job description.');return;}
+  const keys=topKeywords(jd,40), rset=new Set(words(resume));
+  const have=keys.filter(k=>rset.has(k)), miss=keys.filter(k=>!rset.has(k));
+  const pct=keys.length?Math.round(have.length/keys.length*100):0;
+  document.getElementById('result').style.display='block';
+  document.getElementById('score').textContent=pct+'%';
+  document.getElementById('fill').style.width=pct+'%';
+  document.getElementById('verdict').textContent=pct>=70?'Strong match — your resume covers most of what this job asks for.':pct>=45?'Decent match — a few honest additions could make this application much stronger.':'Weak match — this role asks for quite different keywords than your resume shows.';
+  const chip=(w,c)=>'<span class="chip '+c+'">'+w+'</span>';
+  document.getElementById('have').innerHTML=have.map(w=>chip(w,'have')).join('')||'None yet';
+  document.getElementById('miss').innerHTML=miss.map(w=>chip(w,'miss')).join('')||'Nothing missing 🎉';
+};
+</script>
+</body>
+</html>
